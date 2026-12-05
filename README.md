@@ -11,6 +11,7 @@
 [![Built with Jac](https://img.shields.io/badge/Built%20with-Jac-orange?style=flat-square)](https://jaseci.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 [![GitHub Stars](https://img.shields.io/github/stars/SahanUday/ProtoMCP?style=flat-square)](https://github.com/SahanUday/ProtoMCP/stargazers)
+[![mcptry](https://mcptry.com/badge/io.github.SahanUday/protomcp)](https://mcptry.com/servers/io.github.SahanUday/protomcp)
 
 [Live Demo](https://protomcp.sahanuday.work/) &nbsp;·&nbsp; [Docs](https://protomcp.sahanuday.work/docs) &nbsp;·&nbsp; [Get Started](#get-started)
 
