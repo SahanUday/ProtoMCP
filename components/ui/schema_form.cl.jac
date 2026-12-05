@@ -204,7 +204,7 @@ def:pub SchemaForm(props: Any) -> JsxElement {
 
     def handleSubmit -> None {
         if onSubmit {
-            onSubmit(formValues);
+            props.onSubmit(formValues);
         }
     }
 

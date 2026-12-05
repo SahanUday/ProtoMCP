@@ -1,7 +1,7 @@
 node_modules
-.venv
-.jac
-site
-assets
+/.venv
+/.jac
+/site
+/assets
 .git
-tests
+/tests

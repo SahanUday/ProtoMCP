@@ -16,11 +16,11 @@ def SessionHistoryItem(props: Any) -> JsxElement {
     onClose = props.onClose;
 
     def handleLoad -> None {
-        onLoad(sess.messages, sess.trace, sess.tokenUsage, sess.id, sess.title);
-        onClose();
+        props.onLoad(sess.messages, sess.trace, sess.tokenUsage, sess.id, sess.title);
+        props.onClose();
     }
     def handleDelete -> None {
-        onDelete(sess.id);
+        props.onDelete(sess.id);
     }
 
     return
