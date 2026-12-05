@@ -26,3 +26,6 @@ node_modules/
 site/
 .vercel/
 .env*.local
+
+# local secrets (e.g. OPENAI_API_KEY for demo recordings)
+.env
