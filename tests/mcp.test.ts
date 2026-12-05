@@ -28,6 +28,7 @@ describe("/mcp server", () => {
     const j: any = await (await handleMcpRequest(post({ jsonrpc: "2.0", id: 2, method: "tools/list" }))).json();
     expect(j.result.tools.map((t: any) => t.name).sort()).toEqual(["about_protomcp", "list_registry", "probe_server"]);
     for (const t of j.result.tools) expect(t.description.length).toBeGreaterThan(20);
+    for (const t of j.result.tools) expect(t.annotations.readOnlyHint).toBe(true);
   });
 
   test("about_protomcp describes the product and canonical URL", async () => {

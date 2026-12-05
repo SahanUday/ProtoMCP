@@ -5,7 +5,7 @@
   "serverInfo": {
     "name": "protomcp",
     "title": "ProtoMCP",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "description": "ProtoMCP's own MCP server: describe ProtoMCP, list public MCP servers and probe any public MCP server to see its tools, prompts and resources.",
   "documentationUrl": "https://protomcp.sahanuday.work/docs",
