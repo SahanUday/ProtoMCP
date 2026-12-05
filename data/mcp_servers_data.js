@@ -75,16 +75,6 @@ export const MCP_SERVERS = [
     "authRequired": false
   },
   {
-    "id": "manifold",
-    "name": "Manifold",
-    "namespace": "manifold.markets",
-    "transport": "http",
-    "description": "Manifold Markets MCP server. Access prediction market data, questions, and trading information.",
-    "url": "https://api.manifold.markets/v0/mcp",
-    "auth": "none",
-    "authRequired": false
-  },
-  {
     "id": "javadocs",
     "name": "Javadocs",
     "namespace": "javadocs.dev",
@@ -138,9 +128,9 @@ export const MCP_SERVERS = [
     "id": "cloudflare-docs",
     "name": "Cloudflare Docs",
     "namespace": "cloudflare.com",
-    "transport": "sse",
+    "transport": "http",
     "description": "Official Cloudflare documentation MCP server. Query the full Cloudflare developer docs, Workers, Pages, R2, D1, and platform references.",
-    "url": "https://docs.mcp.cloudflare.com/sse",
+    "url": "https://docs.mcp.cloudflare.com/mcp",
     "auth": "none",
     "authRequired": false
   }

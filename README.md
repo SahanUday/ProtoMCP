@@ -27,7 +27,7 @@ ProtoMCP is a browser-based inspector for MCP servers. Point it at any MCP serve
 ## Why ProtoMCP?
 
 - **Browser-only** — No native app, no extensions, no localhost stdio gaps
-- **Multi-server** — Connect 13+ public MCP servers in a single workspace
+- **Multi-server** — Connect 10+ public MCP servers in a single workspace
 - **Real-time trace** — Watch every JSON-RPC exchange live (Claude Desktop doesn't show this)
 - **Zero-config introspection** — Auto-discovers tools, prompts, resources from schemas
 
@@ -107,7 +107,7 @@ It is also available inside the playground as the built-in `builtin://protomcp` 
 **Built-in server** (no URL required):
 - `builtin://protomcp` — ProtoMCP's own MCP server, handy for a zero-config demo
 
-[View all 13+ servers →](https://protomcp.sahanuday.work/mcpregistry)
+[View all 10+ servers →](https://protomcp.sahanuday.work/mcpregistry)
 
 ## Transport Support
 

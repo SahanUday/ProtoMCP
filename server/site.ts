@@ -18,7 +18,7 @@ export const ABOUT = {
     "Auto-discovery of tools, prompts and resources with schema-generated forms",
     "Live JSON-RPC request/response trace with timing",
     "Agent Mode: bring-your-own-key LLM agent with optional per-tool-call approval",
-    "Public MCP server registry with 13+ servers",
+    "Public MCP server registry with 10+ servers",
     "No install required; runs in the browser",
   ],
   pages: {

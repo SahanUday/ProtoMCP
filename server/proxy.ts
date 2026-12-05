@@ -37,6 +37,9 @@ export interface ProxyDeps {
 }
 
 const USER_AGENT = "ProtoMCP-Proxy/1.0 (+https://protomcp.sahanuday.work)";
+// Streams must not be compressed: some CDNs buffer a gzip'd SSE stream until a flush, so the
+// first event (e.g. the SSE `endpoint`) would never arrive (seen with livescoremcp.com).
+const NO_COMPRESSION = { "Accept-Encoding": "identity" } as const;
 const DROPPED_HEADERS = new Set([
   "host", "content-length", "connection", "transfer-encoding", "te", "upgrade", "keep-alive",
   "cookie", "set-cookie", "proxy-authorization", "proxy-connection", "expect", "origin", "referer",
@@ -113,7 +116,7 @@ export function createProxy(deps: ProxyDeps = {}) {
       url,
       {
         method: "POST",
-        headers: { "User-Agent": USER_AGENT, "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...headers },
+        headers: { "User-Agent": USER_AGENT, "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...NO_COMPRESSION, ...headers },
         body: JSON.stringify(body),
         signal: withTimeout(requestTimeout),
       },
@@ -185,7 +188,7 @@ export function createProxy(deps: ProxyDeps = {}) {
     try {
       const res = await safeFetch(
         url,
-        { method: "GET", headers: { "User-Agent": USER_AGENT, Accept: "text/event-stream", "Cache-Control": "no-cache", ...headers }, signal: withTimeout(300_000, ac.signal) },
+        { method: "GET", headers: { "User-Agent": USER_AGENT, Accept: "text/event-stream", "Cache-Control": "no-cache", ...NO_COMPRESSION, ...headers }, signal: withTimeout(300_000, ac.signal) },
         false,
       );
       if (!res.ok) {
@@ -240,7 +243,7 @@ export function createProxy(deps: ProxyDeps = {}) {
         }
         const r = await baseFetch(postUrl, {
           method: "POST",
-          headers: { "User-Agent": USER_AGENT, "Content-Type": "application/json", ...headers },
+          headers: { "User-Agent": USER_AGENT, "Content-Type": "application/json", ...NO_COMPRESSION, ...headers },
           body: JSON.stringify(msg),
           redirect: "manual",
           signal: withTimeout(requestTimeout, ac.signal),
