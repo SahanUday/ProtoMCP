@@ -49,6 +49,7 @@ const shellFor = ({ title, robots }) => `<!DOCTYPE html>
 <meta name="author" content="Sahan Uday">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="ProtoMCP">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/mcp-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">

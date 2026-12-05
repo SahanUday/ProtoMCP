@@ -139,7 +139,7 @@ export function structuredData(meta) {
           "Public MCP server registry",
         ],
       },
-      { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: SITE_URL + "/" },
+      { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, alternateName: ["ProtoMCP MCP Playground", "protomcp.sahanuday.work"], url: SITE_URL + "/" },
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -156,7 +156,7 @@ export function structuredData(meta) {
       itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.url })),
     });
     if (meta.path.startsWith("/docs/")) {
-      docs.push({ "@context": "https://schema.org", "@type": "TechArticle", headline: meta.title.split(" | ")[0], description: meta.description, url, author: person, isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL + "/" } });
+      docs.push({ "@context": "https://schema.org", "@type": "TechArticle", headline: meta.title.split(" | ")[0], description: meta.description, url, author: person, isPartOf: { "@type": "WebSite", name: SITE_NAME, alternateName: ["ProtoMCP MCP Playground", "protomcp.sahanuday.work"], url: SITE_URL + "/" } });
     }
   }
   return docs;
