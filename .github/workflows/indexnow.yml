@@ -1,0 +1,43 @@
+name: IndexNow
+
+# After a production deploy, tell Bing & other IndexNow engines the pages may have changed.
+on:
+  push:
+    branches: [master]
+    paths:
+      - "pages/**"
+      - "components/**"
+      - "clientlib/**"
+      - "public/**"
+      - "scripts/prerender.mjs"
+      - "main.jac"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Wait for this commit to be live
+        if: github.event_name == 'push'
+        run: |
+          for i in $(seq 1 40); do
+            live=$(curl -fsS https://protomcp.sahanuday.work/api/health | node -pe 'JSON.parse(require("fs").readFileSync(0)).commit || ""' || true)
+            echo "live commit: ${live:-unknown} (want $GITHUB_SHA)"
+            [ "$live" = "$GITHUB_SHA" ] && exit 0
+            sleep 15
+          done
+          echo "Deploy of $GITHUB_SHA did not go live in 10 minutes" >&2
+          exit 1
+      - name: Ping IndexNow
+        run: node scripts/indexnow.mjs
