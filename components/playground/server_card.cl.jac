@@ -45,7 +45,7 @@ def:pub ServerCard(props: Any) -> JsxElement {
                     </div>
                 </div>
                 <button
-                    onClick={lambda(e: Any) -> None { e.stopPropagation(); onRemove(conn.id); }}
+                    onClick={lambda(e: Any) -> None { e.stopPropagation(); props.onRemove(conn.id); }}
                     className="p-1.5 rounded-lg text-muted-foreground/30 hover:text-destructive hover:bg-destructive/10 transition-colors opacity-0 group-hover:opacity-100 cursor-pointer"
                     title="Remove server"
                 >

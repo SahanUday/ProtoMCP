@@ -64,7 +64,7 @@ def:pub ConnectModal(props: Any) -> JsxElement {
         ok = await client.initialize(conn);
         if ok {
             await client.discoverCapabilities(conn);
-            onClose();
+            props.onClose();
             navigate(f"/playground/{connId}");
         } else {
             connectionError = "Failed to connect. Check the URL and transport mode.";
@@ -72,7 +72,7 @@ def:pub ConnectModal(props: Any) -> JsxElement {
         }
     }
 
-    return <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={lambda(e: Any) -> None { if e.target == e.currentTarget { onClose(); } }}>
+    return <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={lambda(e: Any) -> None { if e.target == e.currentTarget { props.onClose(); } }}>
         <div className="bg-card border border-border rounded-2xl w-full max-w-lg shadow-2xl shadow-black/30 max-h-[90vh] overflow-hidden flex flex-col" onClick={lambda(e: Any) -> None { e.stopPropagation(); }}>
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
                 <div className="flex items-center gap-2.5">

@@ -111,7 +111,7 @@ def ToolFilterSection(props: Any) -> JsxElement {
                                 <input
                                     type="checkbox"
                                     checked={Boolean(isEnabled)}
-                                    onChange={lambda (e: Any) -> None { onToggle(
+                                    onChange={lambda (e: Any) -> None { props.onToggle(
                                         tool.name, e.target.checked
                                     );}}
                                     className="accent-primary cursor-pointer"
