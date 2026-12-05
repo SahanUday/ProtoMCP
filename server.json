@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.SahanUday/protomcp",
+  "title": "ProtoMCP",
+  "description": "Describe ProtoMCP, list public MCP servers and probe any MCP server's tools, prompts and resources.",
+  "websiteUrl": "https://protomcp.sahanuday.work",
+  "repository": {
+    "url": "https://github.com/SahanUday/ProtoMCP",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://protomcp.sahanuday.work/mcp"
+    }
+  ]
+}
