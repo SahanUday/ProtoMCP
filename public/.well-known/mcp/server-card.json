@@ -1,0 +1,16 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "version": "1.0",
+  "protocolVersion": "2025-03-26",
+  "serverInfo": {
+    "name": "protomcp",
+    "title": "ProtoMCP",
+    "version": "1.0.0"
+  },
+  "description": "ProtoMCP's own MCP server: describe ProtoMCP, list public MCP servers and probe any public MCP server to see its tools, prompts and resources.",
+  "documentationUrl": "https://protomcp.sahanuday.work/docs",
+  "transport": { "type": "streamable-http", "endpoint": "/mcp" },
+  "authentication": { "required": false },
+  "capabilities": { "tools": {}, "prompts": {}, "resources": {} },
+  "tools": ["about_protomcp", "list_registry", "probe_server"]
+}

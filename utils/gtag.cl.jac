@@ -1,6 +1,7 @@
 """Google Analytics gtag utility - tracks pageviews and events."""
 
-glob GA_MEASUREMENT_ID: str = "G-GZBGYX1V5F";
+# Empty = analytics disabled. Keep in sync with GA_MEASUREMENT_ID in main.jac.
+glob GA_MEASUREMENT_ID: str = "";
 
 def:pub pageview(url: str) -> None {
     if GA_MEASUREMENT_ID == "" {

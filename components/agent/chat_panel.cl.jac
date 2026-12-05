@@ -367,7 +367,7 @@ def:pub ChatPanel(props: Any) -> JsxElement {
                             Agent Mode
                         </p>
                         <p className="text-xs text-muted-foreground mt-1 max-w-xs">
-                            Chat with an LLM that can call{toolCount} tool{toolCount != 1
+                            Chat with an LLM that can call {toolCount} tool{toolCount != 1
                             and "s"
                             or ""} on the connected MCP server.
                         </p>

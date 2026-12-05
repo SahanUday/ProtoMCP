@@ -12,9 +12,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 [![GitHub Stars](https://img.shields.io/github/stars/SahanUday/ProtoMCP?style=flat-square)](https://github.com/SahanUday/ProtoMCP/stargazers)
 
-[Live Demo](https://protomcp.io/) &nbsp;·&nbsp; [Docs](https://protomcp.io/docs) &nbsp;·&nbsp; [Get Started](#get-started)
+[Live Demo](https://protomcp.sahanuday.work/) &nbsp;·&nbsp; [Docs](https://protomcp.sahanuday.work/docs) &nbsp;·&nbsp; [Get Started](#get-started)
 
-<a href="https://protomcp.io/">
+<a href="https://protomcp.sahanuday.work/">
   <img src="./assets/ProtoMCPDemo.gif" width="800" alt="ProtoMCP Demo">
 </a>
 
@@ -57,44 +57,44 @@ Multiple servers can be connected at the same time. Tools and resources from all
 
 **Hosted** — no setup, open in your browser:
 
-**[https://protomcp.io/](https://protomcp.io/)**
+**[https://protomcp.sahanuday.work/](https://protomcp.sahanuday.work/)**
 
-**Run locally:**
-
-### One-Command Bootstrap
+**Run locally** (needs [bun](https://bun.sh) and Python 3.12+; no separate Chrome install — the build downloads its own headless Chromium):
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/SahanUday/ProtoMCP/master/install.sh | bash
+cd ProtoMCP
+bun run dev        # http://127.0.0.1:3000
 ```
-Once complete:
+
+Or by hand:
 
 ```bash
-cd ProtoMCP
-source venv/bin/activate
-jac start main.jac
+git clone https://github.com/SahanUday/ProtoMCP.git && cd ProtoMCP
+bun install
+bun run build      # Jac client bundle -> prerendered static site in ./site
+bun run dev        # serves ./site and the API on http://127.0.0.1:3000
 ```
 
-Open [http://localhost:8000](http://localhost:8000) in your browser. To connect a local MCP server, see the [ngrok tunnel guide](https://protomcp.io/docs/connect_mcp/local).
+Run locally to reach MCP servers on `localhost` — the hosted proxy blocks private addresses by design. Start the dev server with `bun scripts/dev.ts --allow-private` to lift that restriction on your own machine. See the [local-server guide](https://protomcp.sahanuday.work/docs/connect_mcp/local) for the tunnel alternative.
 
-### Manual Installation
+> The UI is written in [Jac](https://jaseci.org) and pinned to `jaclang==0.14.0` / `jac-client==0.3.12` (see `scripts/vercel-build.sh`). The build always starts from a clean `.jac/` because incremental state can go stale.
 
-If you prefer to set up manually:
+## Use ProtoMCP from an agent
+
+ProtoMCP is itself an MCP server (Streamable HTTP, no auth, read-only) at **`https://protomcp.sahanuday.work/mcp`**:
+
+| Tool | What it does |
+|---|---|
+| `about_protomcp` | What ProtoMCP is and where to find it |
+| `list_registry` | List public MCP servers, filterable by text or transport |
+| `probe_server` | Connect to any public MCP server URL, run the handshake and list its tools, prompts and resources |
 
 ```bash
-# Clone repository
-git clone https://github.com/SahanUday/ProtoMCP.git
-cd ProtoMCP
-
-# Create and activate virtual environment
-python3 -m venv venv
-source venv/bin/activate
-
-# Install Python dependencies
-pip install jaclang==0.14.0 jac-client==0.3.12 jac-mcp==0.1.10 jasketch-mcp-server==1.0.5 byllm>=0.6.4
-
-# Start development server
-jac start main.jac
+claude mcp add --transport http protomcp https://protomcp.sahanuday.work/mcp
 ```
+
+It is also available inside the playground as the built-in `builtin://protomcp` server. A machine-readable summary lives at [`/llms.txt`](https://protomcp.sahanuday.work/llms.txt).
 
 ## Featured Servers
 
@@ -104,11 +104,10 @@ jac start main.jac
 | Exa Search | HTTP | AI web search |
 | Hugging Face | HTTP | Model metadata |
 
-**Built-in servers** (no URL required):
-- `jac-mcp` — Jac language validation, formatting, and docs
-- `jasketch` — Live diagram canvas
+**Built-in server** (no URL required):
+- `builtin://protomcp` — ProtoMCP's own MCP server, handy for a zero-config demo
 
-[View all 13+ servers →](https://protomcp.io/mcpregistry)
+[View all 13+ servers →](https://protomcp.sahanuday.work/mcpregistry)
 
 ## Transport Support
 
@@ -132,74 +131,101 @@ jac start main.jac
 graph TB
     User(["User"])
 
-    subgraph Browser["Browser"]
+    subgraph Browser["Browser (Jac client UI, prerendered per route)"]
         UI["Explore / Agent UI"]
+        Loop["Agent loop (ReAct)"]
     end
 
-    subgraph Backend["Jac Backend"]
-        Proxy["CORS Proxy"]
-        Agent["Agent Runner"]
+    subgraph Vercel["Vercel (stateless functions)"]
+        Proxy["/api/proxy<br/>CORS + SSRF guard"]
+        LLM["/api/llm<br/>1 model turn per call"]
+        Self["/mcp<br/>ProtoMCP's own MCP server"]
     end
 
-    subgraph External["External Services"]
-        MCP["MCP Servers"]
-        LLM["LLM Providers"]
+    subgraph External["External services"]
+        MCP["MCP servers"]
+        Prov["LLM providers"]
     end
 
     User --> UI
-    UI -->|"agent requests"| Agent
-    Proxy <-->|"JSON-RPC"| MCP
-    Agent <-->|"tool use"| Proxy
-    Agent <-->|"chat"| LLM
-    Agent -->|"streaming trace"| UI
+    UI --> Loop
+    UI -->|"JSON-RPC"| Proxy
+    Loop -->|"tool calls"| Proxy
+    Loop -->|"model turns"| LLM
+    Proxy <--> MCP
+    LLM <--> Prov
+    Agents(["MCP clients / AI agents"]) --> Self
 ```
 
-The Jac backend bypasses browser CORS restrictions by proxying all MCP requests. It pools SSE connections for legacy servers and runs the ReAct loop for Agent Mode, streaming the full trace back to the client in real time.
+- **Static site, prerendered.** `scripts/prerender.mjs` renders every public route in headless Chrome and saves the DOM, so search engines and AI crawlers that don't run JavaScript see real content. Titles, descriptions, canonicals and JSON-LD come from one module, `clientlib/seo.js`.
+- **Stateless API.** No sessions live on the server. The browser owns the agent loop, so "approve each tool call" is just a promise, and an API key only travels to the model provider for the duration of one request (it is never stored or logged).
+- **SSRF guard.** `/api/proxy` forwards user-supplied URLs, so every URL, redirect hop and SSE endpoint is checked against loopback, private, link-local and metadata ranges (`server/ssrf.ts`).
+- **Legacy SSE** is emulated statelessly: each call opens an SSE session, replays `initialize`, sends the request and closes.
+
+## Project layout
+
+| Path | Purpose |
+|---|---|
+| `pages/`, `components/`, `hooks/`, `store/` | Jac client UI |
+| `clientlib/` | Plain-JS modules imported by the UI: API client, agent loop, SEO |
+| `api/`, `server/` | Vercel functions (`/api/proxy`, `/api/llm`, `/mcp`) and their logic |
+| `scripts/` | Build (`vercel-build.sh`), prerender, local dev server |
+| `public/` | Static files: robots.txt, llms.txt, icons, MCP server card |
+| `tests/` | `bun test` suite |
 
 ## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Framework | [Jac (Jaseci)](https://jaseci.org) v0.12.0+ |
-| Frontend | jac-client v1.0.7 |
+| UI framework | [Jac (Jaseci)](https://jaseci.org) `jaclang 0.14.0` + `jac-client 0.3.12` |
 | Styling | Tailwind CSS v4 |
 | Editor | Monaco Editor |
-| LLM routing | byllm |
-| Deployment | Kubernetes via jac-scale |
+| API | TypeScript on Vercel Functions, [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk) |
+| LLM providers | OpenAI-compatible chat completions (OpenAI, Groq, Together, Gemini, custom) and Anthropic Messages |
+| Hosting | Vercel (Hobby), prerendered static output |
 
-## Configuration
+## Development
 
-### Environment Variables
+```bash
+bun install
+bun test             # unit + integration tests (SSRF, proxy, SSE, LLM adapters, MCP server, agent loop)
+bun run typecheck
+bun run build        # needs Python 3.12+; produces ./site
+bun run dev          # local server mirroring the Vercel setup
+```
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `JAC_SCALE_NAMESPACE` | K8s namespace for deployment | `jac-mcp-playground` |
+## Deployment
 
-### Session Storage
+Pushing to `master` deploys to Vercel. `vercel.json` sets the build command and output directory; the only configuration is the custom domain. There are no environment variables or secrets.
 
-- `mcp_saved_connections` — Connection configs (URL, auth, transport)
-- `mcp_agent_session_history` — Agent chat sessions (max 5)
+## Session Storage
+
+- `mcp_saved_connections` — connection configs (URL, auth, transport)
+- `mcp_agent_session_history` — agent chat sessions (max 5)
+- `mcp_llm_api_key` — only if "Keep for session" is ticked
 
 ## Roadmap
 
-- **Desktop App** — Native app via [Tauri](https://tauri.app) with direct localhost and stdio transport support. See the [Desktop App docs](https://protomcp.io/docs/desktop_app).
+- **Desktop App** — Native app via [Tauri](https://tauri.app) with direct localhost and stdio transport support. See the [Desktop App docs](https://protomcp.sahanuday.work/docs/desktop_app).
 
 ### Adding a New Server to Registry
 
-Edit [`data/mcp_servers.cl.jac`](data/mcp_servers.cl.jac):
+Edit [`data/mcp_servers_data.js`](data/mcp_servers_data.js):
 
-```python
+```js
 {
-    "id": "your-server",
-    "name": "Your Server",
-    "namespace": "example.com",
-    "transport": "http",  # or "sse"
-    "description": "Single-line description",
-    "url": "https://example.com/mcp",
-    "auth": "bearer",  # or "apikey", "basic", "none"
-    "authRequired": True
+  id: "your-server",
+  name: "Your Server",
+  namespace: "example.com",
+  transport: "http", // or "sse"
+  description: "Single-line description",
+  url: "https://example.com/mcp",
+  auth: "bearer", // or "apikey", "basic", "none"
+  authRequired: true,
 }
 ```
+
+The same list feeds the registry page and the `list_registry` tool of the `/mcp` server.
 
 ## Contributing
 
@@ -215,12 +241,12 @@ MIT — see [LICENSE](LICENSE) for details.
 
 <div align="center">
 
-[Live Demo](https://protomcp.io/) &nbsp;·&nbsp; [Docs](https://protomcp.io/docs) &nbsp;·&nbsp; [MCP Specification](https://modelcontextprotocol.io) &nbsp;·&nbsp; [Jaseci Labs](https://github.com/jaseci-labs)
+[Live Demo](https://protomcp.sahanuday.work/) &nbsp;·&nbsp; [Docs](https://protomcp.sahanuday.work/docs) &nbsp;·&nbsp; [MCP Specification](https://modelcontextprotocol.io) &nbsp;·&nbsp; [Jaseci Labs](https://github.com/jaseci-labs)
 
 </div>
 
 ---
 
 <p align="center">
-  Built with ❤️ by <a href="https://github.com/jaseci-labs">Jaseci Labs</a>
+  Created by <a href="https://github.com/SahanUday">Sahan Uday</a> · Built with ❤️ with <a href="https://github.com/jaseci-labs">Jaseci Labs</a>
 </p>

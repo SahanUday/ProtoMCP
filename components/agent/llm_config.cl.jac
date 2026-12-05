@@ -18,15 +18,17 @@ glob API_KEY_PLACEHOLDERS: Any = {
          "anthropic": "sk-ant-...",
          "google": "AIza...",
          "groq": "gsk_...",
-         "together": "..."
+         "together": "...",
+         "custom": "API key (any value if the endpoint has none)"
      };
 
 glob MODEL_SUGGESTIONS: Any = {
          "openai": ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "o1-mini", "o3-mini"],
          "anthropic": [
-             "claude-sonnet-4-20250514",
-             "claude-haiku-4-20250414",
-             "claude-opus-4-20250514"
+             "claude-sonnet-5-5",
+             "claude-opus-5-5",
+             "claude-haiku-5-5",
+             "claude-sonnet-4-20250514"
          ],
          "google": [
              "gemini/gemini-2.5-pro-preview-05-06",
@@ -45,7 +47,8 @@ glob MODEL_SUGGESTIONS: Any = {
          "together": [
              "meta-llama/Llama-3-70b-chat-hf",
              "mistralai/Mixtral-8x7B-Instruct-v0.1"
-         ]
+         ],
+         "custom": []
      };
 
 # ── Tool Filter Section ──────────────────────────────────────────────────
@@ -146,7 +149,7 @@ def ToggleSwitch(props: Any) -> JsxElement {
                 className={f"relative w-8 h-4 rounded-full transition-colors flex-shrink-0 {'bg-primary'
                     if checked
                     else 'bg-muted-foreground/30'}"}
-                onClick={lambda -> None { onChange(not checked);}}
+                onClick={lambda -> None { props.onChange(not checked);}}
             >
                 <div
                     className={f"absolute top-0.5 w-3 h-3 rounded-full bg-white shadow-sm transition-transform {'translate-x-4'
@@ -178,6 +181,7 @@ def:pub LlmConfigPanel -> JsxElement {
     # Local draft state – only written to the store when "Configure" is clicked
     has localProvider: str = "openai";
     has localModel: str = "gpt-4o-mini";
+    has localBaseUrl: str = "";
     has localApiKey: str = "";
     has localTemperature: float = 0.7;
     has localMaxTokens: int = 4096;
@@ -210,6 +214,7 @@ def:pub LlmConfigPanel -> JsxElement {
             localProvider = llmConfig.provider or "openai";
             localModel = llmConfig.model or "gpt-4o-mini";
             localApiKey = llmConfig.apiKey or "";
+            localBaseUrl = llmConfig.baseUrl or "";
             localTemperature = llmConfig.temperature or 0.7;
             localMaxTokens = llmConfig.maxTokens or 4096;
             localSystemPrompt = llmConfig.systemPrompt or "";
@@ -238,6 +243,7 @@ def:pub LlmConfigPanel -> JsxElement {
                 "provider": localProvider,
                 "model": localModel,
                 "apiKey": localApiKey,
+                "baseUrl": localBaseUrl,
                 "temperature": localTemperature,
                 "maxTokens": localMaxTokens,
                 "systemPrompt": localSystemPrompt,
@@ -359,6 +365,9 @@ def:pub LlmConfigPanel -> JsxElement {
                                 <option value="together">
                                     Together AI
                                 </option>
+                                <option value="custom">
+                                    OpenAI-compatible (custom URL)
+                                </option>
                             </select>
                         </div>
                         <div>
@@ -383,6 +392,24 @@ def:pub LlmConfigPanel -> JsxElement {
                             </datalist>
                         </div>
                     </div>
+                    {localProvider == "custom"
+                    and <div>
+                        <label
+                            className="block text-xs font-medium text-muted-foreground mb-1.5"
+                        >
+                            Base URL
+                        </label>
+                        <input
+                            type="text"
+                            value={localBaseUrl}
+                            onChange={lambda (e: Any) -> None { localBaseUrl = e.target.value;}}
+                            placeholder="https://api.example.com/v1"
+                            className="w-full bg-background border border-input rounded-lg px-3 py-2 text-sm text-foreground font-mono placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/50"
+                        />
+                        <p className="text-xs text-muted-foreground mt-1">
+                            Any public endpoint that implements /chat/completions with tool calling.
+                        </p>
+                    </div>}
                     <div>
                         <label
                             className="block text-xs font-medium text-muted-foreground mb-1.5"
@@ -407,7 +434,7 @@ def:pub LlmConfigPanel -> JsxElement {
                         </div>
                         <div className="flex items-center justify-between mt-1.5">
                             <p className="text-xs text-muted-foreground/60">
-                                Never sent to our servers.
+                                Stays in your browser; relayed to the provider per request, never stored.
                             </p>
                             <label className="flex items-center gap-1.5 cursor-pointer">
                                 <input

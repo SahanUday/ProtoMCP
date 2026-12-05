@@ -1,27 +1,26 @@
-"""useAgentLoop – thin frontend driver for the byllm-powered backend agent.
+"""useAgentLoop – drives Agent Mode from the browser.
 
-Fire-and-stream pattern:
+The ReAct loop itself lives in clientlib/agent_loop.js:
 
-  1. runAgentLoop  → POST /walker/agent_run
-                     response is text/event-stream — each line is a JSON event
-  2. stream reader  drains the response body in real-time (no polling)
-  3. approveToolCall / denyToolCall → POST /function/confirm_tool_call
+  1. every model turn is one stateless POST to /api/llm (streamed NDJSON)
+  2. tool calls go through /api/proxy, exactly like Explore mode
+  3. approve / deny resolve a promise inside the running loop, so no server state is needed
 
-Every event the backend emits is forwarded directly to addAgentTraceEvent,
-so the existing AgentTracePanel renders without any changes to its event
-format.  The 'final_response' event drives addChatMessage for chat history.
+Every event the loop emits is forwarded to addAgentTraceEvent, so the AgentTracePanel renders
+unchanged. The 'final_response' event drives addChatMessage for chat history.
 
-Special event types added by byllm (visible in the trace view):
-  thought        – LLM reasoning text emitted before a tool call
-  steps_done     – ReAct loop finished, streamed final answer follows
-  response_chunk – one streamed token of the final answer
-  usage          – aggregated + per-call token counts
+Event types (visible in the trace view):
+  thought        – model text emitted before a tool call
+  steps_done     – ReAct loop finished, final answer follows
+  response_chunk – one streamed token of the answer
+  usage          – token counts for one model call
   pending_confirmation – agent waiting for user approval (confirm_mode only)
 """
 
 cl import from "react" { useRef }
 cl import from ..store.mcp_store { useMcpStore }
 cl import from ..store.llm_store { useLlmStore }
+cl import from ..clientlib.agent_loop { createAgentRun }
 
 
 # ── Auth header builder (mirrors useMcpClient) ────────────────────────────────
@@ -75,7 +74,7 @@ def:pub useAgentLoop -> Any {
 
     sessionIdRef = useRef(None);
     conversationIdRef = useRef("");
-    readerRef = useRef(None);
+    runRef = useRef(None);
     firstMsgRef = useRef("");
 
     # ── Tool aggregation ──────────────────────────────────────────────────────
@@ -100,7 +99,7 @@ def:pub useAgentLoop -> Any {
         );
     }
 
-    # ── SSE stream reader ─────────────────────────────────────────────────────
+    # ── Event dispatch ────────────────────────────────────────────────────────
     def _dispatchEvent(event: Any) -> None {
         if event.type == "usage" {
             llmStore.addTokenUsage((event.data or {}).usage or {});
@@ -147,55 +146,6 @@ def:pub useAgentLoop -> Any {
         llmStore.addAgentTraceEvent(event);
     }
 
-    async def _readStream(response: Any) -> None {
-        try {
-            if not response.ok {
-                console.error(
-                    "[useAgentLoop] HTTP error:", response.status, response.statusText
-                );
-                llmStore.setAgentRunning(False);
-                return;
-            }
-            if not response.body {
-                llmStore.setAgentRunning(False);
-                return;
-            }
-            reader = response.body.getReader();
-            readerRef.current = reader;
-            decoder = Reflect.construct(TextDecoder, []);
-            buffer = "";
-
-            while True {
-                chunk = await reader.read();
-                if chunk.done {
-                    break;
-                }
-                buffer = buffer + decoder.decode(chunk.value, {"stream": True});
-                lines = buffer.split(String.fromCharCode(10));
-                buffer = lines.pop();
-                for line in lines {
-                    trimmed = line.trim();
-                    if not trimmed {
-                        continue;
-                    }
-                    try {
-                        event = JSON.parse(trimmed);
-                        _dispatchEvent(event);
-                    } except Exception as parseErr {
-                        console.warn(
-                            "[useAgentLoop] failed to parse line:", trimmed, parseErr
-                        );
-                        continue;
-                    }
-                }
-            }
-        } except Exception as e {
-            llmStore.setAgentRunning(False);
-        } finally {
-            llmStore.setAgentRunning(False);
-        }
-    }
-
     # ── Public API ────────────────────────────────────────────────────────────
     async def runAgentLoop(connection: Any, userMessage: str) -> None {
         if llmStore.agentRunning {
@@ -225,24 +175,27 @@ def:pub useAgentLoop -> Any {
             }
         );
 
-        response = await fetch(
-            "/walker/agent_run",
+        run = createAgentRun(
             {
-                "method": "POST",
-                "headers": {"Content-Type": "application/json"},
-                "body": JSON.stringify(
-                    {
-                        "session_id": sessionIdRef.current,
-                        "llm_config": llmStore.llmConfig,
-                        "message": userMessage,
-                        "chat_history": chatHistorySnapshot,
-                        "server_connections": _buildServerConnections()
-                    }
-                )
+                "llmConfig": llmStore.llmConfig,
+                "message": userMessage,
+                "history": chatHistorySnapshot,
+                "connections": _buildServerConnections(),
+                "emit": lambda(ev: Any) -> None { _dispatchEvent(ev); },
+                "clearStreaming": lambda -> None { llmStore.clearStreamingContent(); }
             }
         );
-
-        await _readStream(response);
+        runRef.current = run;
+        try {
+            await run.start();
+        } except Exception as e {
+            console.error("[useAgentLoop] run failed:", e);
+        } finally {
+            if runRef.current == run {
+                runRef.current = None;
+            }
+            llmStore.setAgentRunning(False);
+        }
     }
 
     def newSession() -> None {
@@ -313,46 +266,22 @@ def:pub useAgentLoop -> Any {
 
     async def approveToolCall() -> None {
         llmStore.setPendingConfirmation(None);
-        await fetch(
-            "/function/confirm_tool_call",
-            {
-                "method": "POST",
-                "headers": {"Content-Type": "application/json"},
-                "body": JSON.stringify(
-                    {"session_id": sessionIdRef.current, "approved": "True"}
-                )
-            }
-        );
+        if runRef.current {
+            runRef.current.approve();
+        }
     }
 
     async def denyToolCall() -> None {
         llmStore.setPendingConfirmation(None);
-        await fetch(
-            "/function/confirm_tool_call",
-            {
-                "method": "POST",
-                "headers": {"Content-Type": "application/json"},
-                "body": JSON.stringify(
-                    {"session_id": sessionIdRef.current, "approved": "False"}
-                )
-            }
-        );
+        if runRef.current {
+            runRef.current.deny();
+        }
     }
 
     async def abortAgent() -> None {
-        if sessionIdRef.current {
-            fetch(
-                "/function/end_session",
-                {
-                    "method": "POST",
-                    "headers": {"Content-Type": "application/json"},
-                    "body": JSON.stringify({"session_id": sessionIdRef.current})
-                }
-            );
-        }
-        if readerRef.current {
-            readerRef.current.cancel();
-            readerRef.current = None;
+        if runRef.current {
+            runRef.current.abort();
+            runRef.current = None;
         }
         llmStore.setPendingConfirmation(None);
         llmStore.setAgentStatus("");

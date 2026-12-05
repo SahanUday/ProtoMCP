@@ -21,3 +21,8 @@ node_modules/
 .jac/
 *.session
 *.session.*
+
+# Web build output
+site/
+.vercel/
+.env*.local

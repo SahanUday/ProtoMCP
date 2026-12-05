@@ -383,7 +383,7 @@ cl {
                         <p className="text-sm text-muted-foreground leading-relaxed">
                             {"While the agent is running, the Send button becomes a red "}
                             <span className="font-medium text-foreground">Stop</span>
-                            {" button. Click it to immediately cancel the agent run. The backend terminates the reasoning loop and the SSE stream closes."}
+                            {" button. Click it to immediately cancel the agent run. The agent loop stops immediately and any in-flight model request is cancelled."}
                         </p>
                     </div>
                 </div>

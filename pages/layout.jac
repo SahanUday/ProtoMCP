@@ -1,11 +1,12 @@
 """Root layout – shared header across all pages."""
 
-cl import from "@jac/runtime" { Outlet, Link }
+cl import from "@jac/runtime" { Outlet, Link, useLocation }
 cl import from "react" { useEffect }
 cl import from "lucide-react" { Sun, Moon, Github }
 cl import from ..store.mcp_store { McpProvider, useMcpStore }
 cl import from ..store.llm_store { LlmProvider }
 cl import from ..hooks.useMcpClient { useMcpClient }
+cl import from ..clientlib.seo { applySeo }
 
 cl {
     def AppHeader() -> JsxElement {
@@ -35,7 +36,7 @@ cl {
                             className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
                         >
                             <img
-                                src="static/assets/mcp.png"
+                                src="/assets/mcp.png"
                                 alt="MCP"
                                 className="w-7 h-7 rounded-lg object-contain"
                             />
@@ -117,10 +118,28 @@ cl {
             <span/>;
     }
 
+    # Keeps <title>, meta description, canonical and JSON-LD correct on client-side navigation.
+    # The same function produced the <head> baked into each prerendered page.
+    def SeoHead -> JsxElement {
+        location = useLocation();
+
+        useEffect(
+            lambda -> Any {
+                applySeo(location.pathname, document);
+                return lambda -> None { };
+            },
+            [location.pathname]
+        );
+
+        return
+            <span/>;
+    }
+
     def:pub layout -> JsxElement {
         return
             <McpProvider>
                 <LlmProvider>
+                    <SeoHead/>
                     <McpReconnector/>
                     <AppHeader/>
                     <Outlet/>

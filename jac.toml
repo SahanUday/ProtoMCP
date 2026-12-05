@@ -3,75 +3,60 @@ name = "jac-mcp-playground"
 version = "1.0.0"
 description = "ProtoMCP – explore, test and debug MCP servers"
 entry-point = "main.jac"
-authors = ["Jaseci Labs"]
+authors = ["Sahan Uday", "Jaseci Labs"]
 license = "MIT"
-
-[serve]
-base_route_app = "app"
 
 [plugins.client.vite]
 plugins = ["tailwindcss()"]
 lib_imports = ["import tailwindcss from '@tailwindcss/vite'"]
 
-[dependencies]
-jac-mcp = ">=0.1.3"
-jaclang = ">=0.12.0"
-jasketch-mcp-server = ">=1.0.5"
-
-[dependencies.npm]
-jac-client-node = "1.0.7"
-tailwindcss = "latest"
-"@uiw/react-json-view" = "^2.0.0-alpha.30"
-"@monaco-editor/react" = "^4.6.0"
-lucide-react = "^0.468.0"
-clsx = "^2.1.1"
-tailwind-merge = "^3.0.0"
-"react-markdown" = "^9.0.1"
-"remark-gfm" = "^4.0.0"
-
-[dependencies.npm.dev]
-"@jac-client/dev-deps" = "2.0.0"
-"@tailwindcss/vite" = "^4.1.17"
-
-[plugins.scale.kubernetes]
-app_name = "jac-mcp-playground"
-namespace = "jac-mcp-playground"
-mongodb_enabled = false
-redis_enabled = false
-
-[dev-dependencies]
-watchdog = ">=3.0.0"
-litellm = ">=1.30.0"
-
 [plugins.client.app_meta_data]
-title = "ProtoMCP"
-description = "A Postman-style lab for exploring, testing and debugging Model Context Protocol (MCP) servers"
-keywords = "mcp, jaseci, jac, llm, tools, protolab, playground, model context protocol, mcp client, mcp testing"
-author = "Jaseci Labs"
+title = "ProtoMCP – Online MCP Playground & Inspector for MCP Servers"
+description = "Free browser-based MCP client. Connect to any remote MCP server, run tools, prompts and resources, trace every JSON-RPC call and test with an AI agent. No install."
+keywords = "mcp playground, mcp inspector, test mcp server, mcp client, model context protocol, mcp debugging, mcp tools"
+author = "Sahan Uday"
 robots = "index, follow"
 theme_color = "#0f172a"
 icon = "/assets/mcp.png"
-canonical = "https://protomcp.io"
-
-# Open Graph – social media sharing
+canonical = "https://protomcp.sahanuday.work/"
 og_type = "website"
 og_title = "ProtoMCP – Explore, Test & Debug MCP Servers"
 og_description = "Connect to any Model Context Protocol server, execute tools, invoke prompts, and browse resources — all from your browser."
-og_url = "https://protomcp.io"
-og_image = "https://protomcp.io/assets/banner-dark.png"
-og_image_width = "1200"
-og_image_height = "630"
+og_url = "https://protomcp.sahanuday.work/"
+og_image = "https://protomcp.sahanuday.work/assets/banner-dark.png"
+og_image_width = "1165"
+og_image_height = "695"
 og_site_name = "ProtoMCP"
-
-# Custom meta
 meta_application_name = "ProtoMCP"
 
 [plugins.client.pwa]
 theme_color = "#000000"
 background_color = "#ffffff"
-# cache_name = "mcp-protolab-cache-v1"
 
-# [plugins.client.pwa.manifest]
-# name = "ProtoMCP"
-# short_name = "ProtoMCP"
-# description = "A Postman-style lab for exploring, testing and debugging Model Context Protocol (MCP) servers"
+[dependencies]
+jaclang = "==0.14.0"
+
+[dependencies.npm]
+tailwindcss = "4.3.5"
+"@uiw/react-json-view" = "^2.0.0-alpha.30"
+"@monaco-editor/react" = "^4.6.0"
+lucide-react = "^0.468.0"
+clsx = "^2.1.1"
+tailwind-merge = "^3.0.0"
+react-markdown = "^9.0.1"
+remark-gfm = "^4.0.0"
+react = "^18.2.0"
+react-dom = "^18.2.0"
+react-router-dom = "^6.22.0"
+react-error-boundary = "^5.0.0"
+react-hook-form = "^7.71.0"
+zod = "^4.3.6"
+"@hookform/resolvers" = "^5.2.2"
+
+[dependencies.npm.dev]
+"@tailwindcss/vite" = "4.3.5"
+vite = "^6.4.1"
+"@vitejs/plugin-react" = "^4.2.1"
+typescript = "^5.3.3"
+"@types/react" = "^18.2.0"
+"@types/react-dom" = "^18.2.0"

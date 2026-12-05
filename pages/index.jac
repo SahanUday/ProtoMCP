@@ -1,6 +1,7 @@
 """ProtoMCP – Landing Page."""
 
 cl import from "@jac/runtime" { Link }
+cl import from ..clientlib.seo { FAQ }
 cl import from "lucide-react" {
     Zap, Wrench, MessageSquare, FolderOpen, Shield, Radio,
     ScrollText, Server, ArrowRight, Sparkles, Cable
@@ -140,13 +141,81 @@ cl {
                 </div>
             </section>
 
+            <section className="max-w-4xl mx-auto px-6 pb-20">
+                <h2 className="text-2xl font-bold text-foreground mb-4 text-center">What is ProtoMCP?</h2>
+                <p className="text-muted-foreground leading-relaxed mb-4">
+                    {"ProtoMCP is a free, open-source playground for the Model Context Protocol (MCP). "}
+                    {"If you build or use MCP servers, it does for them what Postman does for REST APIs: "}
+                    {"you connect to a server, see everything it exposes, try it out and see exactly what went over the wire."}
+                </p>
+                <p className="text-muted-foreground leading-relaxed">
+                    {"It runs entirely in your browser, with nothing to install. It speaks both Streamable HTTP and legacy SSE, "}
+                    {"supports bearer, API-key and basic authentication, and can connect several servers at once. "}
+                    {"Agent Mode adds an LLM of your choice on top, so you can watch it plan and call your tools step by step."}
+                </p>
+            </section>
+
+            <section className="max-w-5xl mx-auto px-6 pb-20">
+                <h2 className="text-2xl font-bold text-foreground mb-8 text-center">How to test an MCP server in 3 steps</h2>
+                <ol className="grid grid-cols-1 md:grid-cols-3 gap-4 list-none p-0">
+                    <li className="bg-card border border-border rounded-xl p-6">
+                        <div className="text-primary font-bold text-sm mb-2">1. Connect</div>
+                        <p className="text-sm text-muted-foreground leading-relaxed">Paste the server URL, pick Streamable HTTP or SSE and add authentication if needed.</p>
+                    </li>
+                    <li className="bg-card border border-border rounded-xl p-6">
+                        <div className="text-primary font-bold text-sm mb-2">2. Explore</div>
+                        <p className="text-sm text-muted-foreground leading-relaxed">ProtoMCP lists the tools, prompts and resources and builds an input form for each from its JSON Schema.</p>
+                    </li>
+                    <li className="bg-card border border-border rounded-xl p-6">
+                        <div className="text-primary font-bold text-sm mb-2">3. Run and debug</div>
+                        <p className="text-sm text-muted-foreground leading-relaxed">Execute calls, read results and inspect every JSON-RPC request and response with timing, or hand the tools to an AI agent.</p>
+                    </li>
+                </ol>
+                <div className="flex items-center justify-center gap-4 flex-wrap mt-8">
+                    <Link to="/testmcp?name=ProtoMCP&url=builtin%3A%2F%2Fprotomcp" className="inline-flex items-center gap-2 border border-border hover:border-primary/40 text-foreground font-medium px-5 py-2.5 rounded-xl transition-colors">
+                        Try the built-in demo server
+                        <ArrowRight size={14}/>
+                    </Link>
+                    <Link to="/mcpregistry" className="inline-flex items-center gap-2 border border-border hover:border-primary/40 text-foreground font-medium px-5 py-2.5 rounded-xl transition-colors">
+                        Browse public MCP servers
+                        <ArrowRight size={14}/>
+                    </Link>
+                </div>
+            </section>
+
+            <section className="max-w-3xl mx-auto px-6 pb-24">
+                <h2 className="text-2xl font-bold text-foreground mb-8 text-center">Frequently asked questions</h2>
+                <div className="flex flex-col gap-3">
+                    {FAQ.map(
+                        lambda (item: Any) -> Any { return
+                            <details key={item.q} className="group bg-card border border-border rounded-xl px-5 py-4">
+                                <summary className="cursor-pointer font-semibold text-foreground text-sm list-none flex items-center justify-between gap-4">
+                                    {item.q}
+                                    <span className="text-primary group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+                                </summary>
+                                <p className="text-sm text-muted-foreground leading-relaxed mt-3">{item.a}</p>
+                            </details>; }
+                    )}
+                </div>
+            </section>
+
             <footer className="border-t border-border py-8">
-                <div className="max-w-6xl mx-auto px-6 flex items-center justify-between text-sm text-muted-foreground">
+                <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
                     <div className="flex items-center gap-2.5">
-                        <img src="static/assets/logo.png" alt="Jaseci" className="h-5 opacity-70"/>
-                        <span>{"Built with "}<a href="https://jaseci.org" target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-primary transition-colors font-medium">Jac</a>{" by Jaseci Labs"}</span>
+                        <img src="/assets/logo.png" alt="Jaseci" className="h-5 w-5 opacity-70"/>
+                        <span>
+                            {"Created by "}
+                            <a href="https://github.com/SahanUday" target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-primary transition-colors font-medium">Sahan Uday</a>
+                            {" · Built with "}
+                            <a href="https://jaseci.org" target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-primary transition-colors font-medium">Jac</a>
+                            {" with Jaseci Labs"}
+                        </span>
                     </div>
-                    <span className="hidden sm:block">ProtoMCP</span>
+                    <nav className="flex items-center gap-5">
+                        <Link to="/docs" className="hover:text-foreground transition-colors">Docs</Link>
+                        <Link to="/mcpregistry" className="hover:text-foreground transition-colors">MCP servers</Link>
+                        <a href="https://github.com/SahanUday/ProtoMCP" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">GitHub</a>
+                    </nav>
                 </div>
             </footer>
         </div>;
