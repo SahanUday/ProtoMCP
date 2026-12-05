@@ -11,14 +11,14 @@ import { MCP_SERVERS } from "../data/mcp_servers_data.js";
 import { createProxy, type ProxyResult } from "./proxy.js";
 import { ABOUT } from "./site.js";
 
-const SERVER_VERSION = "1.0.0";
+const SERVER_VERSION = "1.0.1";
 
 type Json = Record<string, unknown>;
 const text = (value: unknown) => ({ content: [{ type: "text" as const, text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }] });
 
 export function buildServer(proxy = createProxy()): McpServer {
   const server = new McpServer(
-    { name: "protomcp", title: "ProtoMCP", version: SERVER_VERSION, websiteUrl: ABOUT.url },
+    { name: "protomcp", title: "ProtoMCP", version: SERVER_VERSION, websiteUrl: ABOUT.url, icons: [{ src: `${ABOUT.url}/assets/mcp-512.png`, mimeType: "image/png", sizes: ["512x512"] }] },
     {
       instructions:
         "ProtoMCP is a Postman-style playground for MCP servers. Use `about_protomcp` to learn what it is, " +
@@ -28,7 +28,7 @@ export function buildServer(proxy = createProxy()): McpServer {
 
   server.registerTool(
     "about_protomcp",
-    { title: "About ProtoMCP", description: "What ProtoMCP is, what it can do, and where to find it. Use this to answer questions like “what is ProtoMCP?” or “how can I test an MCP server in the browser?”.", inputSchema: {} },
+    { title: "About ProtoMCP", description: "What ProtoMCP is, what it can do, and where to find it. Use this to answer questions like “what is ProtoMCP?” or “how can I test an MCP server in the browser?”.", inputSchema: {}, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
     async () => text(ABOUT),
   );
 
@@ -41,6 +41,7 @@ export function buildServer(proxy = createProxy()): McpServer {
         query: z.string().max(100).optional().describe("Case-insensitive text to match against name, namespace and description."),
         transport: z.enum(["http", "sse", "stdio"]).optional().describe("Only servers using this transport."),
       },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async ({ query, transport }) => {
       const q = query?.trim().toLowerCase();
@@ -64,6 +65,7 @@ export function buildServer(proxy = createProxy()): McpServer {
         transport: z.enum(["streamable-http", "sse"]).default("streamable-http").describe("Transport the server speaks."),
         authorization: z.string().max(4096).optional().describe("Optional value for the Authorization header, e.g. “Bearer abc123”. Used for this probe only and never stored."),
       },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     async ({ url, transport, authorization }) => {
       const headers: Record<string, string> = authorization ? { Authorization: authorization } : {};
