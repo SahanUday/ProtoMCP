@@ -18,7 +18,7 @@ cl {
 
                 <div className="relative flex flex-col items-center justify-center min-h-[calc(100vh-3.5rem)] gap-6 px-6">
                     <div className="w-20 h-20 rounded-2xl bg-primary/5 border border-primary/10 flex items-center justify-center">
-                        <img src="static/assets/mcp.png" alt="MCP" className="w-10 h-10 opacity-30"/>
+                        <img src="/assets/mcp.png" alt="MCP" className="w-10 h-10 opacity-30"/>
                     </div>
                     <div className="text-center max-w-md">
                         <h1 className="text-2xl font-bold text-foreground mb-2">No servers connected</h1>

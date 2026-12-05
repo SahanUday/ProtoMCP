@@ -1,17 +1,16 @@
-"""ProtoMCP – entry point."""
-import from services.mcp_proxy { mcp_proxy }
-import from services.mcp_server_launcher { _builtin_servers }
+"""ProtoMCP – entry point.
 
-import from services.agent_state { confirm_tool_call }
-import from services.agent_runner { agent_run }
-import from services.agent_node { AgentNode }
-import from services.llm_factory { create_llm }
+The UI is a Jac client app. There is no Jac server any more: the API (MCP proxy, LLM relay and
+ProtoMCP's own /mcp server) lives in api/ as stateless serverless functions.
+"""
 
 cl import ".styles/globals.css";
 cl import from "react" { useEffect }
 cl import from .components.Analytics { Analytics }
 
-cl glob GA_MEASUREMENT_ID: str = "G-GZBGYX1V5F";
+# Google Analytics is disabled by default. Set this to your own GA4 measurement id (G-XXXXXXX)
+# to enable it, and mirror it in utils/gtag.cl.jac.
+cl glob GA_MEASUREMENT_ID: str = "";
 
 cl {
     def:pub app(children: Any = None) -> Any {
@@ -23,17 +22,15 @@ cl {
                     document.documentElement.classList.add("dark");
                 }
 
-                # Google Analytics script injection (run once)
+                # Google Analytics script injection (run once, only when an id is configured)
                 if GA_MEASUREMENT_ID != "" and not window.ga_initialized {
                     window.ga_initialized = true;
 
-                    # Create gtag.js script tag
                     script1 = document.createElement("script");
                     script1.setAttribute("async", "true");
                     script1.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_MEASUREMENT_ID;
                     document.head.appendChild(script1);
 
-                    # Create inline script for gtag initialization
                     script2 = document.createElement("script");
                     script2.text = "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','" + GA_MEASUREMENT_ID + "',{send_page_view:false});";
                     document.head.appendChild(script2);

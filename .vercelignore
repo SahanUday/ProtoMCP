@@ -1,0 +1,7 @@
+node_modules
+.venv
+.jac
+site
+assets
+.git
+tests

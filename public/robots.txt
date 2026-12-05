@@ -1,0 +1,7 @@
+# ProtoMCP – everything public is open to search engines and AI crawlers.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /playground/
+
+Sitemap: https://protomcp.sahanuday.work/sitemap.xml

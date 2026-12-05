@@ -1,0 +1,34 @@
+# ProtoMCP
+
+> ProtoMCP is a free, open-source, browser-based playground (a "Postman for MCP") for testing and debugging Model Context Protocol (MCP) servers. Connect to any remote MCP server over Streamable HTTP or SSE, browse its tools, prompts and resources, run them from auto-generated forms, and watch every JSON-RPC request and response. Agent Mode lets an LLM (OpenAI, Anthropic, Gemini, Groq, Together or any OpenAI-compatible endpoint, with your own API key) use the connected servers while you watch each step.
+
+ProtoMCP is useful for: testing an MCP server online, debugging MCP tool calls, inspecting MCP JSON-RPC traffic, trying public MCP servers, and checking that an MCP server works with an AI agent. It needs no installation. It does not support stdio servers directly (a browser can't spawn processes); expose those over HTTP with a tunnel.
+
+- Website and playground: https://protomcp.sahanuday.work/
+- Source code (MIT): https://github.com/SahanUday/ProtoMCP
+- Author: Sahan Uday (https://github.com/SahanUday)
+
+## Use ProtoMCP from an agent
+
+ProtoMCP exposes its own MCP server (Streamable HTTP, no authentication, read-only) at https://protomcp.sahanuday.work/mcp with tools:
+- `about_protomcp` – what ProtoMCP is and where to find it
+- `list_registry` – list public MCP servers (filter by text or transport)
+- `probe_server` – connect to any public MCP server URL, run the initialize handshake and list its tools, prompts and resources
+
+Server card: https://protomcp.sahanuday.work/.well-known/mcp/server-card.json
+
+## Docs
+
+- [Quickstart](https://protomcp.sahanuday.work/docs/quickstart): connect your first MCP server in under a minute
+- [Connect a remote MCP server](https://protomcp.sahanuday.work/docs/connect_mcp/remote): Streamable HTTP, SSE and authentication
+- [Test a local MCP server](https://protomcp.sahanuday.work/docs/connect_mcp/local): expose localhost with a tunnel
+- [Explore Mode](https://protomcp.sahanuday.work/docs/explore_mode): run tools, prompts and resources, inspect history
+- [Agent Mode](https://protomcp.sahanuday.work/docs/agent_mode): test servers with an AI agent
+- [MCP server registry](https://protomcp.sahanuday.work/mcpregistry): public MCP servers to try
+- [Test an MCP server](https://protomcp.sahanuday.work/testmcp): the connect form
+
+## FAQ
+
+- How do I test an MCP server online? Open https://protomcp.sahanuday.work/testmcp, paste the server URL, choose the transport, add auth if needed and connect.
+- Can ProtoMCP reach localhost? No, the hosted proxy runs on the internet. Use a tunnel (ngrok, Cloudflare Tunnel) or run ProtoMCP locally from the repository.
+- Are API keys stored? No. In Agent Mode a key stays in the browser session and is forwarded to the model provider per request through a stateless relay that does not store or log it.

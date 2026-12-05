@@ -128,8 +128,8 @@ cl {
                                 <div className="p-3 bg-warning/10 border border-warning/20 rounded-lg mt-1">
                                     <p className="text-xs text-warning font-medium">⚠ Local server detected</p>
                                     <p className="text-xs text-muted-foreground mt-1">
-                                        {"This app is remote and can't reach localhost. Run locally: "}
-                                        <code className="font-mono bg-muted px-1.5 py-0.5 rounded text-foreground text-xs">jac serve</code>
+                                        {"The hosted proxy runs on the internet and can't reach localhost. Expose the server with a tunnel (ngrok, Cloudflare Tunnel) or "}
+                                        <Link to="/docs/connect_mcp/local" className="text-primary underline underline-offset-4">follow the local-server guide</Link>
                                     </p>
                                 </div>
                             }
@@ -211,6 +211,26 @@ cl {
                         </Link>
                     </div>
                 </div>
+
+                <section className="mt-12 text-sm text-muted-foreground leading-relaxed">
+                    <h2 className="text-lg font-semibold text-foreground mb-3">How to test an MCP server online</h2>
+                    <p className="mb-3">
+                        {"Enter the endpoint URL of a remote MCP server, choose the transport it speaks, and add credentials if it requires them. "}
+                        {"ProtoMCP sends an initialize request, then lists the server's tools, prompts and resources so you can try them straight away."}
+                    </p>
+                    <ul className="list-disc pl-5 space-y-1.5 mb-3">
+                        <li><span className="text-foreground font-medium">Streamable HTTP</span>{" is the current MCP standard and works for most servers (URLs usually end in /mcp)."}</li>
+                        <li><span className="text-foreground font-medium">SSE (legacy)</span>{" is for older servers whose URL ends in /sse."}</li>
+                        <li><span className="text-foreground font-medium">Authentication</span>{" can be a bearer token, an API key in a custom header, or basic auth. Credentials are only used for requests to your server."}</li>
+                        <li><span className="text-foreground font-medium">No server handy?</span>{" Use the built-in demo server by entering builtin://protomcp, or pick a public one from the registry."}</li>
+                    </ul>
+                    <p>
+                        {"Requests go through ProtoMCP's proxy, which removes browser CORS restrictions but refuses private and localhost addresses. "}
+                        <Link to="/docs/connect_mcp/remote" className="text-primary underline underline-offset-4">Read the connection guide</Link>
+                        {" or the "}
+                        <Link to="/docs/quickstart" className="text-primary underline underline-offset-4">quickstart</Link>.
+                    </p>
+                </section>
             </div>
         </div>;
     }

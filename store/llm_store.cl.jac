@@ -17,6 +17,7 @@ def:pub LlmProvider(props: Any) -> JsxElement {
         "provider": "openai",
         "model": "gpt-4o-mini",
         "apiKey": "",
+        "baseUrl": "",
         "temperature": 0.7,
         "maxTokens": 4096,
         "systemPrompt": "You are a helpful assistant that can use tools to help answer questions. When using tools, always explain what you're doing and why.",

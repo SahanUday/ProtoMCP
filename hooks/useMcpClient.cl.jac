@@ -1,14 +1,14 @@
 """useMcpClient – hook that performs JSON-RPC calls against an MCP server.
 
-Routes all calls through the backend /api/mcp-proxy endpoint which handles CORS.
+Routes all calls through the serverless /api/proxy endpoint, which handles CORS and
+blocks requests to private networks.
 """
 
 cl import from ..store.mcp_store { useMcpStore }
+cl import from ..clientlib.api { proxyCall }
 
 # Module-level session cache — updated synchronously, bypasses React state timing.
 glob sessions: Any = {};
-
-glob MCP_PROXY_ENDPOINT: str = "/function/mcp_proxy";
 
 def buildRpcRequest(method: Any, params: Any = None) -> Any {
     req = {
@@ -69,21 +69,12 @@ def:pub useMcpClient -> Any {
             addHistoryEntry(histEntry);
 
             try {
-                base_url = globalThis.__JAC_API_BASE_URL__;
-                server_path = (base_url + MCP_PROXY_ENDPOINT) if base_url else MCP_PROXY_ENDPOINT;
-                fetchResp = await fetch(server_path, {
-                    "method": "POST",
-                    "headers": {"Content-Type": "application/json"},
-                    "body": JSON.stringify({
-                        "url": connection.url,
-                        "body": rpcReq,
-                        "headers": authHeaders,
-                        "transport": connection.transport or "streamable-http"
-                    })
+                resp = await proxyCall({
+                    "url": connection.url,
+                    "body": rpcReq,
+                    "headers": authHeaders,
+                    "transport": connection.transport or "streamable-http"
                 });
-                rawJson = await fetchResp.json();
-                # @restspec wraps in TransportResponse: {status, data: {result: ...}}
-                resp = rawJson.data.result if rawJson and rawJson.data and rawJson.data.result else None;
                 durationMs = Date.now() - startMs;
 
                 if not resp or not resp.ok {
