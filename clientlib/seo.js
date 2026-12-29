@@ -110,7 +110,7 @@ export function metaFor(pathname) {
   return { path, indexable: false, notFound: true, title: "Page not found | ProtoMCP", description: "This page does not exist." };
 }
 
-const person = { "@type": "Person", name: "Sahan Uday", url: "https://github.com/SahanUday" };
+const person = { "@type": "Person", name: "Sahan Udayanga", url: "https://sahanuday.work", sameAs: ["https://github.com/SahanUday"] };
 
 export function structuredData(meta) {
   const url = SITE_URL + (meta.path === "/" ? "/" : meta.path);

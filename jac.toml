@@ -3,7 +3,7 @@ name = "jac-mcp-playground"
 version = "1.0.0"
 description = "ProtoMCP – explore, test and debug MCP servers"
 entry-point = "main.jac"
-authors = ["Sahan Uday", "Jaseci Labs"]
+authors = ["Sahan Udayanga", "Jaseci Labs"]
 license = "MIT"
 
 [plugins.client.vite]
@@ -14,7 +14,7 @@ lib_imports = ["import tailwindcss from '@tailwindcss/vite'"]
 title = "ProtoMCP – Online MCP Playground & Inspector for MCP Servers"
 description = "Free browser-based MCP client. Connect to any remote MCP server, run tools, prompts and resources, trace every JSON-RPC call and test with an AI agent. No install."
 keywords = "mcp playground, mcp inspector, test mcp server, mcp client, model context protocol, mcp debugging, mcp tools"
-author = "Sahan Uday"
+author = "Sahan Udayanga"
 robots = "index, follow"
 theme_color = "#0f172a"
 icon = "/assets/mcp.png"
