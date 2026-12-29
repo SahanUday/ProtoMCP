@@ -205,7 +205,7 @@ cl {
                         <img src="/assets/logo.png" alt="Jaseci" className="h-5 w-5 opacity-70"/>
                         <span>
                             {"Created by "}
-                            <a href="https://github.com/SahanUday" target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-primary transition-colors font-medium">Sahan Uday</a>
+                            <a href="https://sahanuday.work" target="_blank" rel="noopener" className="text-foreground hover:text-primary transition-colors font-medium">Sahan Udayanga</a>
                             {" · Built with "}
                             <a href="https://jaseci.org" target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-primary transition-colors font-medium">Jac</a>
                             {" with Jaseci Labs"}

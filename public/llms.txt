@@ -6,7 +6,7 @@ ProtoMCP is useful for: testing an MCP server online, debugging MCP tool calls, 
 
 - Website and playground: https://protomcp.sahanuday.work/
 - Source code (MIT): https://github.com/SahanUday/ProtoMCP
-- Author: Sahan Uday (https://github.com/SahanUday)
+- Author: Sahan Udayanga (https://sahanuday.work, https://github.com/SahanUday)
 
 ## Use ProtoMCP from an agent
 

@@ -249,5 +249,5 @@ MIT — see [LICENSE](LICENSE) for details.
 ---
 
 <p align="center">
-  Created by <a href="https://github.com/SahanUday">Sahan Uday</a> · Built with ❤️ with <a href="https://github.com/jaseci-labs">Jaseci Labs</a>
+  Created by <a href="https://sahanuday.work">Sahan Udayanga</a> · Built with ❤️ with <a href="https://github.com/jaseci-labs">Jaseci Labs</a>
 </p>

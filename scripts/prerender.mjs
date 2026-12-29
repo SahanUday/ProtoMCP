@@ -46,7 +46,7 @@ const shellFor = ({ title, robots }) => `<!DOCTYPE html>
 <title>${title}</title>
 <meta name="description" content="${ROUTES["/"].description}">
 <meta name="robots" content="${robots}">
-<meta name="author" content="Sahan Uday">
+<meta name="author" content="Sahan Udayanga">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="ProtoMCP">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
